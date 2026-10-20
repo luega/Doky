@@ -9,7 +9,7 @@ data/
 ├── doky.db        SQLite metadata database
 ├── files/         Original documents (by content hash)
 ├── previews/      Thumbnails and page images
-├── vectors/       Vector index
+├── vectors/       Vector index (if not stored inside doky.db)
 └── backups/       Optional local backups
 ```
 

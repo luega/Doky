@@ -12,4 +12,6 @@ Hierarchical definition of body regions and organ systems.
 - `dicom-mapping` – DICOM `BodyPartExamined` values → region ids
 - Optional mapping to standard codes (SNOMED CT body structure, FMA) for interoperability
 
+Stored as plain data files (`regions.yaml`, `synonyms.yaml`, …) so both the Python server and the React app can load them.
+
 Region ids must match the path ids in the body-map SVGs.
