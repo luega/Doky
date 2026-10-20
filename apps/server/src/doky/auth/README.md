@@ -21,3 +21,8 @@ Device pairing and authentication for LAN clients (see ADR 0008).
 - `tokens.py` – generate and hash pairing/device tokens
 - `middleware.py` – reject unauthenticated non-localhost requests
 - `devices.py` – device repository and pairing logic
+
+## Behind Caddy
+
+In the container every request arrives from Caddy, not from the client. The "is this localhost?" check must use the
+client address from `X-Forwarded-For`, trusted only when the request comes from the Caddy container.

@@ -1,0 +1,53 @@
+name: doky
+
+services:
+  doky:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    environment:
+      DOKY_LLM__BASE_URL: ${DOKY_LLM_BASE_URL:-http://host.docker.internal:11434}
+      DOKY_LLM__MODEL: ${DOKY_LLM_MODEL:-}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ../data:/data
+      - ../models:/models:ro
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOKY_HOSTS: ${DOKY_HOSTS:-localhost}
+    ports:
+      # Localhost only. Bind to all interfaces only once device pairing is implemented (see README.md).
+      - 127.0.0.1:443:443
+      - 127.0.0.1:80:80
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - doky
+
+  # Optional: Ollama in a container (Linux + NVIDIA Container Toolkit).
+  # Start with `docker compose --profile ollama up -d` and set DOKY_LLM_BASE_URL=http://ollama:11434.
+  ollama:
+    image: ollama/ollama
+    profiles: [ollama]
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  caddy_data:
+  caddy_config:
+  ollama:
