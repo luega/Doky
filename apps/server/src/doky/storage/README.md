@@ -13,6 +13,8 @@ Main tables:
 - `chunks` – text chunks used by RAG
 - `conversations` / `messages` – chat history
 - `explanations` – cached LLM explanations per document
+- `devices` / `pairing_tokens` – paired clients (token hashes, name, last seen, revoked)
+- LangGraph checkpoint tables – conversation state for the `chat_rag` graph
 
 ## 2. File store
 
@@ -21,12 +23,12 @@ Thumbnails/previews in `data/previews/`.
 
 ## 3. Vector store
 
-Embeddings of chunks for semantic search (see ADR 0004).
+Embeddings of chunks for semantic search with sqlite-vec, in the same SQLite file (see ADR 0004).
 
 ## Planned files
 
-- `db` – connection and transaction helpers
-- `migrations/` – versioned schema changes
+- `db.py` – SQLModel/SQLAlchemy engine and session helpers
+- `migrations/` – versioned schema changes (Alembic)
 - `repositories/` – one repository per entity
 - `file-store` – save/read/delete original files
 - `vector-store` – insert/search embeddings

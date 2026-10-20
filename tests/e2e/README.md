@@ -7,3 +7,4 @@ User journeys:
 3. Ask a question in chat and open a cited source
 4. Click a body region and see its documents
 5. Manually re-tag a document's body region
+6. Pair a second device with the short code, then revoke it
