@@ -24,3 +24,8 @@ def test_health_reports_llm_status(monkeypatch):
         "model": "qwen2.5:7b",
         "reachable": True,
     }
+
+
+def test_empty_env_vars_are_ignored(monkeypatch):
+    monkeypatch.setenv("DOKY_LLM__MODEL", "")
+    assert Settings().llm.model is None

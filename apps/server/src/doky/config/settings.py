@@ -33,6 +33,7 @@ class Settings(BaseSettings):
         env_prefix="DOKY_",
         env_nested_delimiter="__",
         env_file=".env",
+        env_ignore_empty=True,
     )
 
     server: ServerSettings = ServerSettings()
