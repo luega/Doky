@@ -37,6 +37,7 @@ tests/              Unit tests (pytest)
 | Command | What it does |
 |---|---|
 | `uv sync` | Create `.venv` and install dependencies |
-| `uv run doky` | Start the server on `127.0.0.1:4321` with reload |
+| `uv run doky` | Start the server on `127.0.0.1:4321` |
+| `uv run uvicorn doky.main:create_app --factory --reload --port 4321` | Start with auto-reload (used by `scripts/dev.sh`) |
 | `uv run pytest` | Run unit tests |
 | `uv run ruff check` | Lint |

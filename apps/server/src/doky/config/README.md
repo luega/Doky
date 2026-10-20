@@ -1,7 +1,7 @@
 # config
 
 Loads settings from defaults, a `.env` file and environment variables (prefix `DOKY_`), validated with `pydantic-settings`.
-Nested keys use `__`, e.g. `DOKY_LLM__MODEL=qwen2.5:7b`.
+Nested keys use `__`, e.g. `DOKY_LLM__MODEL=qwen2.5:7b`. Relative paths resolve from the working directory (`apps/server` in development; the container sets absolute paths).
 
 ## Settings
 
@@ -10,8 +10,8 @@ Nested keys use `__`, e.g. `DOKY_LLM__MODEL=qwen2.5:7b`.
 | `server.host` | Bind address; `0.0.0.0` only inside the container behind Caddy | `127.0.0.1` |
 | `server.port` | HTTP port | `4321` |
 | `server.lan_enabled` | Accept requests from other devices (with device token) | `false` |
-| `paths.data` | Where documents and DB live | `./data` |
-| `paths.models` | Local model directory (llama.cpp only) | `./models` |
+| `paths.data` | Where documents and DB live | `../../data` (repo `data/`) |
+| `paths.models` | Local model directory (llama.cpp only) | `../../models` |
 | `paths.web_dist` | Built web app to serve | `../web/dist` |
 | `paths.watch_folder` | Optional folder auto-imported | — |
 | `llm.provider` | `ollama` \| `llamacpp` | `ollama` |
