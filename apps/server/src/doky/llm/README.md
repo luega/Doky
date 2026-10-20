@@ -1,26 +1,24 @@
 # llm
 
-Integration with a **local** large language model. No remote APIs by default.
+Clients for the **local** model runtime. No remote APIs by default.
 
-## Provider abstraction
+## Runtime abstraction
 
-A single interface implemented by each runtime:
-
-- `generate(prompt, options)` – streamed text generation
-- `embed(texts)` – embeddings for RAG
-- `listModels()` / `health()`
+Graphs in `agents/` depend on LangChain's `BaseChatModel` and `Embeddings` interfaces, so the runtime can be swapped
+without touching graph code. This module builds those objects from settings.
 
 | Provider | How it runs |
 |---|---|
-| `ollama` | Talks to a local Ollama server (default) |
-| `llamacpp` | Talks to a llama.cpp HTTP server |
-| `node-llama-cpp` | Runs GGUF models in-process from `models/` |
+| `ollama` | Local Ollama server via `langchain-ollama` (default) |
+| `llamacpp` | llama.cpp HTTP server (OpenAI-compatible endpoint) with GGUF files from `models/` |
+
+Plus `list_models()` and `health()` for the Settings screen and `/api/health`.
 
 ## Use cases
 
-1. **Explain document** – plain-language summary, what each value means, terms glossary, questions to ask your doctor.
-2. **RAG answers** – used by `rag/` to answer questions from retrieved chunks.
-3. **Classification fallback** – used by `ingestion/classifiers`.
+1. **Explain document** – used by the `explain` graph.
+2. **RAG answers** – used by the `chat_rag` graph.
+3. **Classification** – structured output used by the `ingest_classify` graph.
 
 ## Safety
 
@@ -30,7 +28,6 @@ A single interface implemented by each runtime:
 
 ## Planned files
 
-- `provider` – interface definition
-- `providers/` – one implementation per runtime
-- `explain` – document explanation service (with caching)
+- `runtime.py` – build chat and embedding models from settings
+- `health.py` – reachability and model listing
 - `prompts/` – prompt templates

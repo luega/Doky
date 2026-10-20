@@ -1,33 +1,42 @@
 # apps/server
 
-Node.js backend of Doky. Runs locally and exposes an HTTP + WebSocket API to the web app.
+Python backend of Doky (FastAPI). Runs on the desktop hub and exposes an HTTP API (with streaming) to the web app.
+In production it also serves the built web app from `apps/web/dist`.
 
 ## Responsibilities
 
 - Receive and store health documents
 - Extract text and metadata (parsers, OCR)
 - Classify documents and tag body regions
-- Talk to the local LLM runtime
+- Run LLM workflows as LangGraph graphs (explain, chat, classification)
 - Index documents for RAG and answer questions
 - Serve archive and body-map data
+- Pair devices and authenticate LAN clients
 
 ## Structure
 
 ```
-src/
-├── index.md        Entry point (server bootstrap)
-├── api/            HTTP routes and WebSocket handlers
-├── config/         Configuration loading and validation
+pyproject.toml      Dependencies and tool config (uv, ruff, pytest)
+src/doky/
+├── main.py         App factory and entry point (see main.md)
+├── api/            HTTP routes, streaming and WebSocket handlers
+├── auth/           Device pairing and device tokens
+├── config/         Settings loading and validation (Pydantic)
 ├── storage/        Database, file store, vector store
 ├── ingestion/      Import pipeline: parsers + classifiers
 ├── archive/        Document listing, search, tags, timeline
-├── llm/            Local LLM providers and prompts
+├── agents/         LangGraph graphs (ingest_classify, explain, chat_rag)
+├── llm/            Model runtime clients and prompts
 ├── rag/            Indexing (chunk + embed) and retrieval
-└── body-map/       Body region ontology and document mapping
+└── body_map/       Body region ontology and document mapping
+tests/              Unit tests (pytest)
 ```
 
-## Planned scripts
+## Commands
 
-- `dev` – start with hot reload
-- `start` – start in production mode
-- `test` – run unit tests
+| Command | What it does |
+|---|---|
+| `uv sync` | Create `.venv` and install dependencies |
+| `uv run doky` | Start the server on `127.0.0.1:4321` with reload |
+| `uv run pytest` | Run unit tests |
+| `uv run ruff check` | Lint |
