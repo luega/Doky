@@ -33,8 +33,11 @@ public/
 | `pnpm install` | Install dependencies |
 | `pnpm dev` | Dev server on `localhost:5173`, proxying `/api` to `127.0.0.1:4321` |
 | `pnpm build` | Type-check and build into `dist/` (served by FastAPI in production) |
-| `pnpm lint` | Lint |
+| `pnpm lint` | Lint (ESLint) |
+| `pnpm typecheck` | Type-check only |
 | `pnpm gen:api` | Regenerate `src/services/api-types.ts` from the server's OpenAPI schema |
+
+TypeScript is pinned to 6.0 until typescript-eslint and openapi-typescript support TypeScript 7.
 
 ## PWA
 
