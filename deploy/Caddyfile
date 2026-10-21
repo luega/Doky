@@ -1,7 +1,0 @@
-# HTTPS in front of Doky. Caddy's internal CA issues the certificates;
-# clients must trust its root certificate once (see README.md).
-# DOKY_HOSTS lists the names/IPs clients use, e.g. "localhost, 192.168.1.20, desktop.lan".
-{$DOKY_HOSTS:localhost} {
-	tls internal
-	reverse_proxy doky:4321
-}
