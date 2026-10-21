@@ -10,15 +10,7 @@ export function App() {
   }, []);
 
   return (
-    <main
-      style={{
-        display: "grid",
-        placeItems: "center",
-        minHeight: "100vh",
-        fontFamily: "system-ui, sans-serif",
-        fontSize: "3rem",
-      }}
-    >
+    <main className="grid min-h-screen place-items-center font-sans text-5xl">
       {message}
     </main>
   );
