@@ -1,26 +1,12 @@
-# Local user data and models (READMEs are kept)
-data/*
-!data/README.md
-models/*
-!models/README.md
-
 # Python
 .venv/
 __pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
 
 # Node / web
 node_modules/
 apps/web/dist/
-apps/web/dev-dist/
-*.tsbuildinfo
 
-# Env and editors
-.env
-.env.*
-!.env.example
-.DS_Store
+# Editors
 .idea/
 .vscode/
+.DS_Store
