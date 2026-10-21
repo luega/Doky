@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export function App() {
   const [message, setMessage] = useState("");
@@ -10,8 +11,8 @@ export function App() {
   }, []);
 
   return (
-    <main className="grid min-h-screen place-items-center font-sans text-5xl">
-      {message}
+    <main className="grid min-h-screen place-items-center">
+      <Button size="lg">{message}</Button>
     </main>
   );
 }
