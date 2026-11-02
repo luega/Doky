@@ -4,6 +4,7 @@ A React page that shows a greeting and a local Koa API.
 
 ```
 apps/server   Koa: GET /api/health -> {"status": "ok"}
+              GET /api/greeting -> {"message": "Buongiorno Luca"}
 apps/web      React + Vite: shows the message in the center of the page
 scripts/      dev.sh starts both
 ```

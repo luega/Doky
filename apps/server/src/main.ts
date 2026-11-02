@@ -10,6 +10,10 @@ router.get("/health", (ctx) => {
   ctx.body = { status: "ok" };
 });
 
+router.get("/greeting", (ctx) => {
+  ctx.body = { message: "Buongiorno Luca" };
+});
+
 const app = new Koa();
 app.use(router.routes());
 app.use(router.allowedMethods());
