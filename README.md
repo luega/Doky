@@ -1,22 +1,22 @@
 # Doky
 
-A Python API that returns a greeting and a React page that shows it.
+A React page that shows a greeting and a local Koa API.
 
 ```
-apps/server   FastAPI: GET /api/greeting -> {"message": "Buongiorno Luca"}
+apps/server   Koa: GET /api/health -> {"status": "ok"}
+              GET /api/greeting -> {"message": "Buongiorno Luca"}
 apps/web      React + Vite: shows the message in the center of the page
 scripts/      dev.sh starts both
 ```
 
 ## Requirements
 
-- [uv](https://docs.astral.sh/uv/) for Python
 - Node.js with [pnpm](https://pnpm.io) (`corepack enable pnpm`)
 
 ## Run
 
 ```bash
-cd apps/server && uv sync
+cd apps/server && pnpm install
 cd ../web && pnpm install
 cd ../.. && scripts/dev.sh
 ```
