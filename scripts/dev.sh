@@ -1,16 +1,10 @@
 #!/usr/bin/env bash
-# Start the API (with reload) and the Vite dev server together. Ctrl+C stops both.
+# Start the Vite dev server. Ctrl+C stops it.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 
-for tool in uv pnpm; do
-  command -v "$tool" >/dev/null || { echo "error: '$tool' not found" >&2; exit 1; }
-done
+command -v pnpm >/dev/null || { echo "error: 'pnpm' not found" >&2; exit 1; }
 
-trap 'kill 0' EXIT
-
-(cd "$root/apps/server" && uv run uvicorn doky.main:app --reload --port 4321) &
-(cd "$root/apps/web" && pnpm dev) &
-
-wait
+cd "$root/apps/web"
+exec pnpm dev
