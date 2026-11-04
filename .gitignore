@@ -1,6 +1,11 @@
 # Node / web
 node_modules/
-apps/web/dist/
+dist/
+
+# Environment
+.env
+.env.*
+!.env.example
 
 # Editors
 .idea/

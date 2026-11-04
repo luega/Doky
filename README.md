@@ -1,24 +1,30 @@
 # Doky
 
-A React page that shows a greeting and a local Koa API.
+A React chat page and a local Koa API.
 
 ```
 apps/server   Koa: GET /api/health -> {"status": "ok"}
-              GET /api/greeting -> {"message": "Buongiorno Luca"}
-apps/web      React + Vite: shows the message in the center of the page
-scripts/      dev.sh starts both
+apps/web      React + Vite: chat with a local Ollama model
 ```
 
 ## Requirements
 
 - Node.js with [pnpm](https://pnpm.io) (`corepack enable pnpm`)
+- Docker with Compose (runs Ollama)
 
 ## Run
 
 ```bash
-cd apps/server && pnpm install
-cd ../web && pnpm install
-cd ../.. && scripts/dev.sh
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` also starts Ollama in the background. Ctrl+C stops the web app and the API; `docker compose down` stops Ollama.
+
+On a new machine, download the model once:
+
+```bash
+docker compose exec ollama ollama pull llama3.2
 ```
 
 Open http://localhost:5173. Vite forwards `/api` requests to the API on `127.0.0.1:4321`.
