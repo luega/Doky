@@ -10,12 +10,21 @@ apps/web      React + Vite: chat with a local Ollama model
 ## Requirements
 
 - Node.js with [pnpm](https://pnpm.io) (`corepack enable pnpm`)
+- Docker with Compose (runs Ollama)
 
 ## Run
 
 ```bash
 pnpm install
 pnpm dev
+```
+
+`pnpm dev` also starts Ollama in the background. Ctrl+C stops the web app and the API; `docker compose down` stops Ollama.
+
+On a new machine, download the model once:
+
+```bash
+docker compose exec ollama ollama pull llama3.2
 ```
 
 Open http://localhost:5173. Vite forwards `/api` requests to the API on `127.0.0.1:4321`.
