@@ -1,5 +1,17 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import {
+  Bubble,
+  BubbleContent,
+  Button,
+  Message,
+  MessageContent,
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@/components/ui";
 
 export function App() {
   const [message, setMessage] = useState("");
