@@ -53,40 +53,40 @@ export function App() {
       
           <div className="min-h-0 flex-1">
             <MessageScrollerProvider autoScroll>
-          <MessageScroller>
-            <MessageScrollerViewport>
-              <MessageScrollerContent>
-                {messages.map((message) => {
-                  const isUser = message.role === "user";
-                  const align = isUser ? "end" : "start";
-                  const text = message.parts
-                    .map((part) => (part.type === "text" ? part.text : ""))
-                    .join("");
-
-                  return (
-                    <MessageScrollerItem
-                      key={message.id}
-                      messageId={message.id}
-                      scrollAnchor={isUser}
-                    >
-                      <Message align={align}>
-                        <MessageContent>
-                          <Bubble
-                            align={align}
-                            variant={isUser ? "default" : "tinted"}
-                          >
-                            <BubbleContent>{text}</BubbleContent>
-                          </Bubble>
-                        </MessageContent>
-                      </Message>
-                    </MessageScrollerItem>
-                  );
-                })}
-              </MessageScrollerContent>
-            </MessageScrollerViewport>
-            <MessageScrollerButton />
-          </MessageScroller>
-        </MessageScrollerProvider>
+              <MessageScroller>
+                <MessageScrollerViewport>
+                  <MessageScrollerContent>
+                    {messages.map((message) => {
+                      const isUser = message.role === "user";
+                      const align = isUser ? "end" : "start";
+                      const text = message.parts
+                        .map((part) => (part.type === "text" ? part.text : ""))
+                        .join("");
+    
+                      return (
+                        <MessageScrollerItem
+                          key={message.id}
+                          messageId={message.id}
+                          scrollAnchor={isUser}
+                        >
+                          <Message align={align}>
+                            <MessageContent>
+                              <Bubble
+                                align={align}
+                                variant={isUser ? "default" : "tinted"}
+                              >
+                                <BubbleContent>{text}</BubbleContent>
+                              </Bubble>
+                            </MessageContent>
+                          </Message>
+                        </MessageScrollerItem>
+                      );
+                    })}
+                  </MessageScrollerContent>
+                </MessageScrollerViewport>
+                <MessageScrollerButton />
+              </MessageScroller>
+            </MessageScrollerProvider>
           </div>
 
           <form className="p-5 mb-10 shadow-xl bg-secondary border-primary border-2" onSubmit={handleSubmit}>
