@@ -43,15 +43,16 @@ export function App() {
   }
 
   return (
-    <main className="mx-auto flex h-screen max-w-2xl flex-col gap-4 p-4">
-      {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error.message}
-          </p>
-      )}
+      <main className="bg-emerald-100">
+        <div className="p-10 mx-auto flex h-screen max-w-2xl flex-col gap-4">
+          {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error.message}
+              </p>
+          )}
       
-      <div className="min-h-0 flex-1">
-        <MessageScrollerProvider autoScroll>
+          <div className="min-h-0 flex-1">
+            <MessageScrollerProvider autoScroll>
           <MessageScroller>
             <MessageScrollerViewport>
               <MessageScrollerContent>
@@ -72,7 +73,7 @@ export function App() {
                         <MessageContent>
                           <Bubble
                             align={align}
-                            variant={isUser ? "muted" : "default"}
+                            variant={isUser ? "default" : "tinted"}
                           >
                             <BubbleContent>{text}</BubbleContent>
                           </Bubble>
@@ -86,9 +87,9 @@ export function App() {
             <MessageScrollerButton />
           </MessageScroller>
         </MessageScrollerProvider>
-      </div>
+          </div>
 
-      <form onSubmit={handleSubmit}>
+          <form className="p-5 mb-10 shadow-xl bg-secondary border-primary border-2" onSubmit={handleSubmit}>
         <InputGroup>
           <InputGroupInput
             value={input}
@@ -107,6 +108,7 @@ export function App() {
           </InputGroupAddon>
         </InputGroup>
       </form>
-    </main>
+        </div>
+      </main>
   );
 }
