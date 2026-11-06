@@ -15,6 +15,7 @@ apps/web      React + Vite: chat with a local Ollama model
 ## Run
 
 ```bash
+cp .env.example .env
 pnpm install
 pnpm dev
 ```
@@ -27,4 +28,4 @@ On a new machine, download the model once:
 docker compose exec ollama ollama pull llama3.2
 ```
 
-Open http://localhost:5173. Vite forwards `/api` requests to the API on `127.0.0.1:4321`.
+Open http://localhost:5173. Vite forwards `API_PREFIX` requests (default `/api`) to the API on `API_HOST:API_PORT` (default `127.0.0.1:4321`). All three are set in `.env`.
