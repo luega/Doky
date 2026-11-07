@@ -10,9 +10,12 @@ const pgl = postgraphile({
   pgServices: [
     makePgService({
       connectionString: env.databaseUrl,
-      schemas: ["public"],
+      schemas: ["app_public"],
     }),
   ],
+  schema: {
+    defaultBehavior: "-insert -update -delete",
+  },
   grafserv: {
     graphqlPath: `${env.apiPrefix}/graphql`,
     graphiqlPath: `${env.apiPrefix}/graphiql`,
