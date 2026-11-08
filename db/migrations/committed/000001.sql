@@ -1,5 +1,5 @@
 --! Previous: -
---! Hash: sha1:928ff25ac189a3bb961167815e410b14220d294f
+--! Hash: sha1:2803b485fab9dc22e3c2821c240a39f45a852b39
 
 -- Schemas:
 --   app_public  read through GraphQL (and tRPC)
@@ -10,11 +10,6 @@
 -- Order: tables, foreign keys, indexes and comments
 
 ------------------------------------------------------------------------------
--- Start clean on every run, so this file can be applied more than once while in development.
-DROP SCHEMA IF EXISTS app_public CASCADE;
-DROP SCHEMA IF EXISTS app_hidden CASCADE;
-DROP SCHEMA IF EXISTS app_private CASCADE;
-
 CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;
 
 CREATE SCHEMA app_public;

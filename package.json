@@ -2,6 +2,9 @@
   "name": "doky",
   "private": true,
   "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "docker compose up -d --wait && pnpm db:migrate && pnpm -r --parallel dev",
     "build": "pnpm -r build",

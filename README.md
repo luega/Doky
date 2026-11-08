@@ -20,7 +20,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` also starts Ollama and Postgres in the background and applies pending database migrations. Ctrl+C stops the web app and the API; `docker compose down` stops Ollama.
+`pnpm dev` also starts Ollama and Postgres in the background and applies pending database migrations. Ctrl+C stops the web app and the API; `docker compose down` stops Ollama and Postgres.
 
 On a new machine, download the model once:
 
