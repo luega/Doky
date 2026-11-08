@@ -29,6 +29,9 @@ importers:
       postgraphile:
         specifier: ^5.2.1
         version: 5.2.1(jhodeolmhtnitlbcfdogxtczvq)
+      trpc-koa-adapter:
+        specifier: ^1.4.0
+        version: 1.4.0(@trpc/server@11.25.0(@types/express@5.0.6)(typescript@6.0.3))(koa@3.2.1)
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -3537,6 +3540,13 @@ packages:
     resolution: {integrity: sha512-rCVoWvYXlRMKdwymthS6IR25z2XQnV3Iad3mQPpC+CEdvF7Q8yhq4a3HRPCIDf42nij2v5w7lItxn6cwqcSKiw==}
     engines: {node: '>=20.0.0'}
     hasBin: true
+
+  trpc-koa-adapter@1.4.0:
+    resolution: {integrity: sha512-QnBgguEJMcSQ7DWSZFpCRbcqQ3Q2dP5KAQgclIO+Z/4T33EkwahvkFnWb8SwRMyAY4b1QhdFfu5gbTm29JUyBA==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      '@trpc/server': ^10.0.0-rc.4 || ^11.0.0
+      koa: '>=2.13.0'
 
   ts-morph@26.0.0:
     resolution: {integrity: sha512-ztMO++owQnz8c/gIENcM9XfCEzgoGphTv+nKpYNM1bgsdOVC/jRZuEBf6N+mLLDNg68Kl+GgUZfOySaRiG1/Ug==}
@@ -7293,6 +7303,11 @@ snapshots:
   toidentifier@1.0.1: {}
 
   transliteration@2.7.0: {}
+
+  trpc-koa-adapter@1.4.0(@trpc/server@11.25.0(@types/express@5.0.6)(typescript@6.0.3))(koa@3.2.1):
+    dependencies:
+      '@trpc/server': 11.25.0(@types/express@5.0.6)(typescript@6.0.3)
+      koa: 3.2.1
 
   ts-morph@26.0.0:
     dependencies:

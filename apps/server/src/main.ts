@@ -7,10 +7,10 @@ import { koaTrpcAdapter } from "./trpc.js";
 
 const app = new Koa();
 await addPglToApp(app);
+app.use(koaTrpcAdapter);
 
 const router = new Router({ prefix: env.apiPrefix });
 router.use(healthRouter.routes());
-router.use(koaTrpcAdapter.routes());
 app.use(router.routes());
 app.use(router.allowedMethods());
 
