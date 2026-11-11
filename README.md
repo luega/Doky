@@ -39,6 +39,16 @@ pnpm db:watch    # apply db/migrations/current.sql to the database on every save
 pnpm db:commit   # turn current.sql into a numbered migration, checked on the shadow database
 pnpm db:migrate  # apply committed migrations that have not run yet
 pnpm db:status   # show pending migrations
+pnpm db:types    # regenerate the Kysely types from the database
 ```
 
 Never edit a file in `db/migrations/committed/`: write a new migration instead.
+
+> [!IMPORTANT]
+> The server's database types (`apps/server/src/db/types.ts`) are generated from the database, never written by hand.
+> Hooks in `.gmrc.js` regenerate them whenever the local database schema changes:
+>
+> - `afterCurrent`: every time `pnpm db:watch` applies `current.sql`;
+> - `afterAllMigrations`: after `pnpm db:migrate`, `pnpm db:commit` and `pnpm db:reset` apply committed migrations.
+>
+> If you change the schema any other way (e.g. by hand in `psql`), run `pnpm db:types` yourself, or the server code compiles against an old schema.
