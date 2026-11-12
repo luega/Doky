@@ -15,6 +15,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
+    define: {
+      "import.meta.env.API_PREFIX": JSON.stringify(env.API_PREFIX),
+    },
     resolve: {
       alias: { "@": path.resolve(import.meta.dirname, "./src") },
     },

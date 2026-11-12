@@ -11,4 +11,5 @@ export const env = {
   apiHost: requireEnv("API_HOST"),
   apiPort: Number(requireEnv("API_PORT")),
   apiPrefix: requireEnv("API_PREFIX"),
+  isDevelopment: process.env.NODE_ENV === "development",
 };
