@@ -4,6 +4,7 @@ import { env } from "./env.js";
 
 const trpc = initTRPC.create();
 export const trpcRouter = trpc.router({});
+export type TrpcRouter = typeof trpcRouter;
 
 export const koaTrpcAdapter = createKoaMiddleware({
   router: trpcRouter,
