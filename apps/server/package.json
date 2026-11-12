@@ -28,7 +28,7 @@
   },
   "exports": {
     "./trpc": {
-      "types": "./src/trpc.ts"
+      "types": "./src/trpc/router.ts"
     }
   }
 }

@@ -36,7 +36,7 @@ export function App() {
   const isBusy = status === "submitted" || status === "streaming";
   
   useEffect(() => {
-    trpcClient.health.query().catch(() => {});
+    trpcClient.health.check.query().catch(() => {});
   }, []);
 
   function handleSubmit(event: SubmitEvent) {
