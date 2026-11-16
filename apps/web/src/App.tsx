@@ -2,7 +2,7 @@ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { useChat } from "@ai-sdk/react";
 import { DirectChatTransport, ToolLoopAgent } from "ai";
 import { useEffect, useState, type SubmitEvent } from "react";
-import { trpcClient } from "@/lib/trpc";
+import { trpcClient } from "@/lib/trpc-client";
 import {
   Bubble,
   BubbleContent,
