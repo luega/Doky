@@ -1,5 +1,5 @@
 --! Previous: -
---! Hash: sha1:2803b485fab9dc22e3c2821c240a39f45a852b39
+--! Hash: sha1:d6deb14f773fe64baa493f60da5199c7e978057e
 
 -- Schemas:
 --   app_public  read through GraphQL (and tRPC)
@@ -18,7 +18,7 @@ CREATE SCHEMA app_private;
 
 -- Enums used by app_public tables live there too, so GraphQL can show them.
 CREATE TYPE app_public.member_role AS ENUM ('admin', 'member');
-CREATE TYPE app_public.source_kind AS ENUM ('fhir_server', 'wearable', 'agent');
+CREATE TYPE app_public.source_kind AS ENUM ('fhir_server', 'wearable', 'agent', 'document_upload');
 
 ------------------------------------------------------------------------------
 -- TABLES
@@ -64,10 +64,12 @@ CREATE TABLE app_public.fhir_resources (
     fetched_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
     CHECK (resource ->> 'resourceType' = resource_type),
     -- A new sync of the same resource updates the row instead of duplicating it.
-    UNIQUE (source_id, resource_type, fhir_id)
+    UNIQUE (source_id, resource_type, fhir_id),
+    -- Lets document_chunks check that a chunk and its document belong to the same member.
+    UNIQUE (id, member_id)
 );
 
--- app_hidden: users, organizations and access grants
+-- app_hidden: users, organizations, access grants and document chunks
 
 CREATE TABLE app_hidden.users (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -92,6 +94,20 @@ CREATE TABLE app_hidden.member_access_grants (
     -- Every member always sees their own data, so no grant is stored for that.
     CHECK (grantee_member_id <> subject_member_id),
     UNIQUE NULLS NOT DISTINCT (grantee_member_id, subject_member_id, resource_type)
+);
+
+-- A derived index, not FHIR data: it can always be rebuilt from the documents.
+CREATE TABLE app_hidden.document_chunks (
+    id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    member_id        UUID NOT NULL,
+    fhir_resource_id UUID NOT NULL,
+    chunk_index      INTEGER NOT NULL,
+    content          TEXT NOT NULL,
+    -- 1024 = size of the default embedding model (bge-m3). Another size means a migration and re-embedding.
+    embedding        vector(1024) NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK (chunk_index >= 0),
+    UNIQUE (fhir_resource_id, chunk_index)
 );
 
 -- app_private: secrets
@@ -124,6 +140,11 @@ ALTER TABLE app_hidden.member_access_grants
     ADD FOREIGN KEY (subject_member_id, organization_id)
         REFERENCES app_public.members (id, organization_id) ON DELETE CASCADE;
 
+-- The document must belong to the same member as the chunk; deleting the document deletes its chunks.
+ALTER TABLE app_hidden.document_chunks
+    ADD FOREIGN KEY (fhir_resource_id, member_id)
+        REFERENCES app_public.fhir_resources (id, member_id) ON DELETE CASCADE;
+
 ALTER TABLE app_private.user_credentials
     ADD FOREIGN KEY (user_id) REFERENCES app_hidden.users (id) ON DELETE CASCADE;
 
@@ -146,6 +167,14 @@ CREATE UNIQUE INDEX users_email_key ON app_hidden.users (lower(email));
 -- Lookups by subject (deleting a member, later the access checks) need their own index.
 CREATE INDEX member_access_grants_subject_idx ON app_hidden.member_access_grants (subject_member_id, organization_id);
 
+-- Cascade deletes by document use the UNIQUE (fhir_resource_id, chunk_index) index.
+-- Retrieval always filters by member first.
+CREATE INDEX document_chunks_member_id_idx ON app_hidden.document_chunks (member_id);
+
+-- Approximate nearest neighbour search with the cosine distance operator (<=>).
+CREATE INDEX document_chunks_embedding_idx ON app_hidden.document_chunks
+    USING hnsw (embedding vector_cosine_ops);
+
 ------------------------------------------------------------------------------
 -- COMMENTS: descriptions shown in GraphQL, and smart tags (@behavior) read by PostGraphile
 
@@ -153,7 +182,7 @@ COMMENT ON TABLE app_public.members IS 'A person in an organization. Health data
 COMMENT ON COLUMN app_public.members.display_name IS 'Name shown in the app.';
 COMMENT ON COLUMN app_public.members.role IS 'An admin decides who can see whose data.';
 
-COMMENT ON TABLE app_public.sources IS 'Where a member''s data comes from: a FHIR server, a wearable, or notes saved by the agent.';
+COMMENT ON TABLE app_public.sources IS 'Where a member''s data comes from: a FHIR server, a wearable, notes saved by the agent, or documents uploaded by the user.';
 COMMENT ON COLUMN app_public.sources.base_url IS 'FHIR server base URL (fhir_server only).';
 COMMENT ON COLUMN app_public.sources.external_patient_id IS 'The patient id on the FHIR server (fhir_server only).';
 COMMENT ON COLUMN app_public.sources.last_synced_at IS 'When the last successful sync finished.';
@@ -167,6 +196,10 @@ COMMENT ON COLUMN app_public.fhir_resources.fetched_at IS 'When Doky last downlo
 COMMENT ON TABLE app_hidden.users IS 'User who can log in to Doky.';
 COMMENT ON TABLE app_hidden.organizations IS 'A group that shares one Doky installation: a person alone, a family, a practice.';
 COMMENT ON TABLE app_hidden.member_access_grants IS 'Lets the grantee see the subject''s data.';
+COMMENT ON TABLE app_hidden.document_chunks IS 'Pieces of a document''s text with their embeddings, used for search by the chat. Derived from fhir_resources and can be rebuilt.';
+COMMENT ON COLUMN app_hidden.document_chunks.fhir_resource_id IS 'The DocumentReference the text comes from.';
+COMMENT ON COLUMN app_hidden.document_chunks.chunk_index IS 'Position of the chunk in the document, starting at 0.';
+COMMENT ON COLUMN app_hidden.document_chunks.embedding IS 'Embedding of content; its size depends on the embedding model.';
 
 COMMENT ON TABLE app_private.user_credentials IS 'Password hashes.';
         
@@ -177,3 +210,5 @@ COMMENT ON CONSTRAINT members_user_id_key ON app_public.members IS '@behavior -*
 COMMENT ON CONSTRAINT members_id_organization_id_key ON app_public.members IS '@behavior -*';
 -- Hidden from GraphQL: exists only for the fhir_resources foreign key.
 COMMENT ON CONSTRAINT sources_id_member_id_key ON app_public.sources IS '@behavior -*';
+-- Hidden from GraphQL: exists only for the document_chunks foreign key.
+COMMENT ON CONSTRAINT fhir_resources_id_member_id_key ON app_public.fhir_resources IS '@behavior -*';

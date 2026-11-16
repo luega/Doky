@@ -364,7 +364,7 @@ type Query implements Node {
 }
 
 """
-Where a member's data comes from: a FHIR server, a wearable, or notes saved by the agent.
+Where a member's data comes from: a FHIR server, a wearable, notes saved by the agent, or documents uploaded by the user.
 """
 type Source implements Node {
   """FHIR server base URL (fhir_server only)."""
@@ -458,6 +458,7 @@ type SourceEdge {
 
 enum SourceKind {
   agent
+  document_upload
   fhir_server
   wearable
 }

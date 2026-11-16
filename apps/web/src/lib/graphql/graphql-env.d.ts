@@ -26,7 +26,7 @@ export type introspection_types = {
     'SourceCondition': { kind: 'INPUT_OBJECT'; name: 'SourceCondition'; isOneOf: false; inputFields: [{ name: 'memberId'; type: { kind: 'SCALAR'; name: 'UUID'; ofType: null; }; defaultValue: null }, { name: 'rowId'; type: { kind: 'SCALAR'; name: 'UUID'; ofType: null; }; defaultValue: null }]; };
     'SourceConnection': { kind: 'OBJECT'; name: 'SourceConnection'; fields: { 'edges': { name: 'edges'; type: { kind: 'NON_NULL'; name: never; ofType: { kind: 'LIST'; name: never; ofType: { kind: 'OBJECT'; name: 'SourceEdge'; ofType: null; }; }; } }; 'nodes': { name: 'nodes'; type: { kind: 'NON_NULL'; name: never; ofType: { kind: 'LIST'; name: never; ofType: { kind: 'OBJECT'; name: 'Source'; ofType: null; }; }; } }; 'pageInfo': { name: 'pageInfo'; type: { kind: 'NON_NULL'; name: never; ofType: { kind: 'OBJECT'; name: 'PageInfo'; ofType: null; }; } }; 'totalCount': { name: 'totalCount'; type: { kind: 'NON_NULL'; name: never; ofType: { kind: 'SCALAR'; name: 'Int'; ofType: null; }; } }; }; };
     'SourceEdge': { kind: 'OBJECT'; name: 'SourceEdge'; fields: { 'cursor': { name: 'cursor'; type: { kind: 'SCALAR'; name: 'Cursor'; ofType: null; } }; 'node': { name: 'node'; type: { kind: 'OBJECT'; name: 'Source'; ofType: null; } }; }; };
-    'SourceKind': { name: 'SourceKind'; enumValues: 'agent' | 'fhir_server' | 'wearable'; };
+    'SourceKind': { name: 'SourceKind'; enumValues: 'agent' | 'document_upload' | 'fhir_server' | 'wearable'; };
     'SourceOrderBy': { name: 'SourceOrderBy'; enumValues: 'MEMBER_ID_ASC' | 'MEMBER_ID_DESC' | 'NATURAL' | 'PRIMARY_KEY_ASC' | 'PRIMARY_KEY_DESC' | 'ROW_ID_ASC' | 'ROW_ID_DESC'; };
     'String': unknown;
     'UUID': unknown;

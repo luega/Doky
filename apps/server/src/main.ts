@@ -3,6 +3,10 @@ import { addPglToApp } from "./graphql/graphql.js";
 import { koaTrpcAdapter } from "./trpc/adapter.js";
 import { koaApiRouter } from "./routes/index.js";
 import { env } from "./env.js";
+import { bootstrap } from "./bootstrap.js";
+import { db } from "./db/index.js";
+
+await bootstrap(db);
 
 const app = new Koa();
 
