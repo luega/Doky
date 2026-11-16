@@ -16,7 +16,14 @@
     "noFallthroughCasesInSwitch": true,
     "paths": {
       "@/*": ["./src/*"]
-    }
+    },
+    "plugins": [
+      {
+        "name": "gql.tada/ts-plugin",
+        "schema": "../server/src/graphql/schema.graphql",
+        "tadaOutputLocation": "./src/lib/graphql/graphql-env.d.ts"
+      }
+    ]
   },
   "include": ["src", "vite.config.ts"]
 }
