@@ -7,7 +7,7 @@ import type { ColumnType } from "kysely";
 
 export type AppPublicMemberRole = "admin" | "member";
 
-export type AppPublicSourceKind = "agent" | "fhir_server" | "wearable";
+export type AppPublicSourceKind = "agent" | "document_upload" | "fhir_server" | "wearable";
 
 export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
@@ -26,6 +26,25 @@ export type JsonPrimitive = boolean | number | string | null;
 export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export interface AppHiddenDocumentChunks {
+  /**
+   * Position of the chunk in the document, starting at 0.
+   */
+  chunk_index: number;
+  content: string;
+  created_at: Generated<Timestamp>;
+  /**
+   * Embedding of content; its size depends on the embedding model.
+   */
+  embedding: string;
+  /**
+   * The DocumentReference the text comes from.
+   */
+  fhir_resource_id: string;
+  id: Generated<string>;
+  member_id: string;
+}
 
 export interface AppHiddenMemberAccessGrants {
   created_at: Generated<Timestamp>;
@@ -118,6 +137,7 @@ export interface AppPublicSources {
 }
 
 export interface DB {
+  "app_hidden.document_chunks": AppHiddenDocumentChunks;
   "app_hidden.member_access_grants": AppHiddenMemberAccessGrants;
   "app_hidden.organizations": AppHiddenOrganizations;
   "app_hidden.users": AppHiddenUsers;
