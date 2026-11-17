@@ -1,5 +1,5 @@
 --! Previous: -
---! Hash: sha1:e4e43b9e1f9236e4a9966dd9a7dc3e35854104fe
+--! Hash: sha1:488a0a25127ecad0776ca60b757e405dbf4d20fb
 
 -- Schemas:
 --   app_public  read through GraphQL (and tRPC)
@@ -65,11 +65,11 @@ CREATE TABLE app_public.fhir_resources (
     CHECK (resource ->> 'resourceType' = resource_type),
     -- A new sync of the same resource updates the row instead of duplicating it.
     UNIQUE (source_id, resource_type, fhir_id),
-    -- Lets document_chunks check that a chunk and its document belong to the same member.
+    -- Lets document_chunks and binaries check that they belong to the same member as their document.
     UNIQUE (id, member_id)
 );
 
--- app_hidden: users, organizations, access grants and document chunks
+-- app_hidden: users, organizations, access grants, document chunks and binaries
 
 CREATE TABLE app_hidden.users (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -110,6 +110,17 @@ CREATE TABLE app_hidden.document_chunks (
     UNIQUE (fhir_resource_id, chunk_index)
 );
 
+-- Original file bytes as FHIR Binary resources, kept out of fhir_resources.
+CREATE TABLE app_hidden.binaries (
+    id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    member_id        UUID NOT NULL,
+    fhir_resource_id UUID NOT NULL,
+    content_type     TEXT NOT NULL,
+    data             BYTEA NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK (content_type <> '')
+);
+
 -- app_private: secrets
 
 CREATE TABLE app_private.user_credentials (
@@ -142,6 +153,11 @@ ALTER TABLE app_hidden.member_access_grants
 
 -- The document must belong to the same member as the chunk; deleting the document deletes its chunks.
 ALTER TABLE app_hidden.document_chunks
+    ADD FOREIGN KEY (fhir_resource_id, member_id)
+        REFERENCES app_public.fhir_resources (id, member_id) ON DELETE CASCADE;
+
+-- The resource must belong to the same member as the binary; deleting the resource deletes its binaries.
+ALTER TABLE app_hidden.binaries
     ADD FOREIGN KEY (fhir_resource_id, member_id)
         REFERENCES app_public.fhir_resources (id, member_id) ON DELETE CASCADE;
 
@@ -179,6 +195,8 @@ CREATE INDEX document_chunks_member_id_idx ON app_hidden.document_chunks (member
 CREATE INDEX document_chunks_embedding_idx ON app_hidden.document_chunks
     USING hnsw (embedding vector_cosine_ops);
 
+CREATE INDEX binaries_fhir_resource_id_idx ON app_hidden.binaries (fhir_resource_id, member_id);
+
 ------------------------------------------------------------------------------
 -- COMMENTS: descriptions shown in GraphQL, and smart tags (@behavior) read by PostGraphile
 
@@ -204,6 +222,8 @@ COMMENT ON TABLE app_hidden.document_chunks IS 'Pieces of a document''s text wit
 COMMENT ON COLUMN app_hidden.document_chunks.fhir_resource_id IS 'The DocumentReference the text comes from.';
 COMMENT ON COLUMN app_hidden.document_chunks.chunk_index IS 'Position of the chunk in the document, starting at 0.';
 COMMENT ON COLUMN app_hidden.document_chunks.embedding IS 'Embedding of content; its size depends on the embedding model.';
+COMMENT ON TABLE app_hidden.binaries IS 'Original file bytes, as FHIR Binary resources.';
+COMMENT ON COLUMN app_hidden.binaries.fhir_resource_id IS 'The resource that controls access to the file (FHIR securityContext).';
 
 COMMENT ON TABLE app_private.user_credentials IS 'Password hashes.';
         
@@ -214,5 +234,5 @@ COMMENT ON CONSTRAINT members_user_id_key ON app_public.members IS '@behavior -*
 COMMENT ON CONSTRAINT members_id_organization_id_key ON app_public.members IS '@behavior -*';
 -- Hidden from GraphQL: exists only for the fhir_resources foreign key.
 COMMENT ON CONSTRAINT sources_id_member_id_key ON app_public.sources IS '@behavior -*';
--- Hidden from GraphQL: exists only for the document_chunks foreign key.
+-- Hidden from GraphQL: exists only for the document_chunks and binaries foreign keys.
 COMMENT ON CONSTRAINT fhir_resources_id_member_id_key ON app_public.fhir_resources IS '@behavior -*';
