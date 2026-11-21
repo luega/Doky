@@ -1,7 +1,7 @@
 import Koa from "koa";
 import { addPglToApp } from "./graphql/graphql.js";
 import { koaTrpcAdapter } from "./trpc/adapter.js";
-import { koaApiRouter } from "./routes/index.js";
+import { koaApiRouter } from "./router.js";
 import { env } from "./env.js";
 import { bootstrap } from "./bootstrap.js";
 import { db } from "./db/index.js";
