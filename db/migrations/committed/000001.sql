@@ -1,5 +1,5 @@
 --! Previous: -
---! Hash: sha1:488a0a25127ecad0776ca60b757e405dbf4d20fb
+--! Hash: sha1:03659338077740e006c307cd46e77e9ef6ef011d
 
 -- Schemas:
 --   app_public  read through GraphQL (and tRPC)
@@ -172,7 +172,7 @@ CREATE INDEX members_organization_id_idx ON app_public.members (organization_id)
 CREATE INDEX sources_member_id_idx ON app_public.sources (member_id);
 
 -- At most one document_upload source and one agent source per member.
-CREATE UNIQUE INDEX sources_member_id_single_kind_key ON app_public.sources (member_id, kind)
+CREATE UNIQUE INDEX sources_member_id_singleton_kind_key ON app_public.sources (member_id, kind)
     WHERE kind IN ('document_upload', 'agent');
 
 CREATE INDEX fhir_resources_member_type_idx ON app_public.fhir_resources (member_id, resource_type);
