@@ -1,5 +1,14 @@
-import { createTRPCClient, httpBatchLink, loggerLink } from "@trpc/client";
+import {
+  createTRPCClient,
+  httpBatchLink,
+  httpLink,
+  isNonJsonSerializable,
+  loggerLink,
+  splitLink,
+} from "@trpc/client";
 import type { TrpcRouter } from "@doky/server/trpc";
+
+const url = `${import.meta.env.API_PREFIX}/trpc`;
 
 export const trpcClient = createTRPCClient<TrpcRouter>({
   links: [
@@ -8,6 +17,10 @@ export const trpcClient = createTRPCClient<TrpcRouter>({
         import.meta.env.DEV ||
         (opts.direction === "down" && opts.result instanceof Error),
     }),
-    httpBatchLink({ url: `${import.meta.env.API_PREFIX}/trpc` }),
+    splitLink({
+      condition: (op) => isNonJsonSerializable(op.input),
+      true: httpLink({ url }),
+      false: httpBatchLink({ url }),
+    }),
   ],
 });
