@@ -27,6 +27,18 @@ export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
+export interface AppHiddenBinaries {
+  contentType: string;
+  createdAt: Generated<Timestamp>;
+  data: Buffer;
+  /**
+   * The resource that controls access to the file (FHIR securityContext).
+   */
+  fhirResourceId: string;
+  id: Generated<string>;
+  memberId: string;
+}
+
 export interface AppHiddenDocumentChunks {
   /**
    * Position of the chunk in the document, starting at 0.
@@ -137,6 +149,7 @@ export interface AppPublicSources {
 }
 
 export interface DB {
+  "appHidden.binaries": AppHiddenBinaries;
   "appHidden.documentChunks": AppHiddenDocumentChunks;
   "appHidden.memberAccessGrants": AppHiddenMemberAccessGrants;
   "appHidden.organizations": AppHiddenOrganizations;
