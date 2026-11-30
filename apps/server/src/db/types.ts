@@ -44,6 +44,9 @@ export interface AppHiddenDocumentChunks {
    * Position of the chunk in the document, starting at 0.
    */
   chunkIndex: number;
+  /**
+   * Contextual header (title, upload date, start of the document) followed by the chunk text.
+   */
   content: string;
   createdAt: Generated<Timestamp>;
   /**
@@ -56,6 +59,10 @@ export interface AppHiddenDocumentChunks {
   fhirResourceId: string;
   id: Generated<string>;
   memberId: string;
+  /**
+   * Page where the chunk starts, starting at 1.
+   */
+  pageNumber: number;
 }
 
 export interface AppHiddenMemberAccessGrants {
