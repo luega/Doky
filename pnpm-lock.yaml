@@ -14,12 +14,18 @@ importers:
 
   apps/server:
     dependencies:
+      '@ai-sdk/openai-compatible':
+        specifier: ^3.0.84
+        version: 3.0.84(zod@4.6.7)
       '@koa/router':
         specifier: ^15.7.1
         version: 15.7.1(koa@3.2.1)
       '@trpc/server':
         specifier: ^11.28.3
         version: 11.28.3(@types/express@5.0.6)(typescript@6.0.3)
+      ai:
+        specifier: ^7.0.162
+        version: 7.0.162(zod@4.6.7)
       koa:
         specifier: ^3.2.1
         version: 3.2.1
