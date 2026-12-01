@@ -1,5 +1,5 @@
-import { embedTexts } from "../lib/embeddings.js";
 import { splitText } from "../lib/text-splitter.js";
+import { embedTexts } from "./embeddings.js";
 
 const CHUNK_SIZE = 1000;
 const CHUNK_OVERLAP = 150;
@@ -20,10 +20,10 @@ export interface EmbeddedChunk {
 
 export async function buildDocumentChunks(pages: string[], document: DocumentInfo): Promise<EmbeddedChunk[]> {
   const text = pages.join(PAGE_SEPARATOR);
-  const pageStarts = pageStartOffsets(pages);
   const header = contextHeader(text, document);
-
   const textChunks = splitText(text, { chunkSize: CHUNK_SIZE, overlap: CHUNK_OVERLAP });
+
+  const pageStarts = pageStartOffsets(pages);
   const contents = textChunks.map((textChunk) => `${header}\n---\n${textChunk.text}`);
   const embeddings = await embedTexts(contents);
 
