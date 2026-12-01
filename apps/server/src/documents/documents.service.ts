@@ -12,8 +12,10 @@ import {
   type SingletonSourceKind,
   type Source,
 } from "../sources/sources.repository.js";
+import { createDocumentChunks } from "../rag/rag.repository.js";
+import { buildDocumentChunks } from "../rag/rag.service.js";
 import { DocumentError } from "./documents.errors.js";
-import { extractPdfText, hasPdfSignature } from "../lib/pdf.js";
+import { extractPdfPages, hasPdfSignature } from "../lib/pdf.js";
 
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 const MIN_TEXT_CHARACTERS = 50;
@@ -31,7 +33,7 @@ export async function uploadDocument(
   if (!hasPdfSignature(bytes)) {
     throw new DocumentError("not_pdf", "The file is not a PDF.");
   }
-  await assertHasText(bytes);
+  const pages = await extractCheckedPages(bytes);
 
   const hash = createHash("sha1").update(bytes).digest("base64");
   const duplicate = await findDocumentReferenceByHash(db, member.id, hash);
@@ -44,11 +46,12 @@ export async function uploadDocument(
 
   const binaryId = randomUUID();
   const title = titleFromFileName(file.name);
+  const uploadedAt = new Date();
   const documentReference: DocumentReference = {
     resourceType: "DocumentReference",
     status: "current",
     subject: { reference: `Patient/${member.id}` },
-    date: new Date().toISOString(),
+    date: uploadedAt.toISOString(),
     description: title,
     content: [
       {
@@ -63,6 +66,8 @@ export async function uploadDocument(
     ],
   };
 
+  const chunks = await buildDocumentChunks(pages, { title, uploadedAt });
+
   return db.transaction().execute(async (trx) => {
     const source = await getOrCreateDocumentUploadSource(trx, member.id);
     const newResource = await createResource(trx, member.id, source.id, documentReference);
@@ -73,30 +78,35 @@ export async function uploadDocument(
       contentType: "application/pdf",
       data: bytes,
     });
+    await createDocumentChunks(
+      trx,
+      chunks.map((chunk) => ({ ...chunk, memberId: member.id, fhirResourceId: newResource.id })),
+    );
     return newResource;
   });
 }
 
-async function getOrCreateDocumentUploadSource(trx: Kysely<DB>, memberId: string): Promise<Source> {
+async function getOrCreateDocumentUploadSource(db: Kysely<DB>, memberId: string): Promise<Source> {
   const source =
-    (await findSingletonSourceByKind(trx, memberId, SOURCE_KIND)) ??
-    (await createSingletonSource(trx, memberId, SOURCE_KIND, SOURCE_NAME)) ??
-    (await findSingletonSourceByKind(trx, memberId, SOURCE_KIND));
+    (await findSingletonSourceByKind(db, memberId, SOURCE_KIND)) ??
+    (await createSingletonSource(db, memberId, SOURCE_KIND, SOURCE_NAME)) ??
+    (await findSingletonSourceByKind(db, memberId, SOURCE_KIND));
   if (!source) throw new Error("The document upload source could not be found or created.");
   return source;
 }
 
-async function assertHasText(bytes: Buffer): Promise<void> {
-  let text: string;
+async function extractCheckedPages(bytes: Buffer): Promise<string[]> {
+  let pages: string[];
   try {
-    text = await extractPdfText(bytes);
+    pages = await extractPdfPages(bytes);
   } catch {
     throw new DocumentError("unreadable", "The PDF cannot be read.");
   }
 
-  if (text.replace(/\s/g, "").length < MIN_TEXT_CHARACTERS) {
+  if (pages.join("").replace(/\s/g, "").length < MIN_TEXT_CHARACTERS) {
     throw new DocumentError("no_text", "Scanned documents are not supported yet: the PDF has no text.");
   }
+  return pages;
 }
 
 function titleFromFileName(fileName: string): string {
