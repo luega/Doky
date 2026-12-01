@@ -9,8 +9,10 @@
     "db:types": "kysely-codegen --dialect postgres --env-file ../../.env --include-pattern \"app_*.*\" --camel-case --out-file src/db/types.ts"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.84",
     "@koa/router": "^15.7.1",
     "@trpc/server": "^11.28.3",
+    "ai": "^7.0.162",
     "koa": "^3.2.1",
     "kysely": "^0.29.8",
     "pg": "^8.23.1",

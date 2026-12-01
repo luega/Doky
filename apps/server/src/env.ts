@@ -11,5 +11,7 @@ export const env = {
   apiHost: requireEnv("API_HOST"),
   apiPort: Number(requireEnv("API_PORT")),
   apiPrefix: requireEnv("API_PREFIX"),
+  ollamaUrl: requireEnv("OLLAMA_URL"),
+  ollamaEmbedModel: requireEnv("OLLAMA_EMBED_MODEL"),
   isDevelopment: process.env.NODE_ENV === "development",
 };

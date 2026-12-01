@@ -2,10 +2,10 @@ import type { Insertable, Kysely, Selectable } from "kysely";
 import type { AppHiddenBinaries, DB } from "../../db/index.js";
 
 export async function createBinary(
-  trx: Kysely<DB>,
+  db: Kysely<DB>,
   binary: Insertable<AppHiddenBinaries>,
 ): Promise<Omit<Selectable<AppHiddenBinaries>, "data">> {
-  return trx
+  return db
     .insertInto("appHidden.binaries")
     .values(binary)
     .returning(["id", "memberId", "fhirResourceId", "contentType", "createdAt"])

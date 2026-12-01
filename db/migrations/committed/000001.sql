@@ -1,5 +1,5 @@
 --! Previous: -
---! Hash: sha1:03659338077740e006c307cd46e77e9ef6ef011d
+--! Hash: sha1:ee32027e3ee239e96c5c58ff7ea08d14a1c5748f
 
 -- Schemas:
 --   app_public  read through GraphQL (and tRPC)
@@ -102,11 +102,13 @@ CREATE TABLE app_hidden.document_chunks (
     member_id        UUID NOT NULL,
     fhir_resource_id UUID NOT NULL,
     chunk_index      INTEGER NOT NULL,
+    page_number      INTEGER NOT NULL,
     content          TEXT NOT NULL,
     -- 1024 = size of the default embedding model (bge-m3). Another size means a migration and re-embedding.
     embedding        vector(1024) NOT NULL,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     CHECK (chunk_index >= 0),
+    CHECK (page_number >= 1),
     UNIQUE (fhir_resource_id, chunk_index)
 );
 
@@ -221,6 +223,8 @@ COMMENT ON TABLE app_hidden.member_access_grants IS 'Lets the grantee see the su
 COMMENT ON TABLE app_hidden.document_chunks IS 'Pieces of a document''s text with their embeddings, used for search by the chat. Derived from fhir_resources and can be rebuilt.';
 COMMENT ON COLUMN app_hidden.document_chunks.fhir_resource_id IS 'The DocumentReference the text comes from.';
 COMMENT ON COLUMN app_hidden.document_chunks.chunk_index IS 'Position of the chunk in the document, starting at 0.';
+COMMENT ON COLUMN app_hidden.document_chunks.page_number IS 'Page where the chunk starts, starting at 1.';
+COMMENT ON COLUMN app_hidden.document_chunks.content IS 'Contextual header (title, upload date, start of the document) followed by the chunk text.';
 COMMENT ON COLUMN app_hidden.document_chunks.embedding IS 'Embedding of content; its size depends on the embedding model.';
 COMMENT ON TABLE app_hidden.binaries IS 'Original file bytes, as FHIR Binary resources.';
 COMMENT ON COLUMN app_hidden.binaries.fhir_resource_id IS 'The resource that controls access to the file (FHIR securityContext).';
