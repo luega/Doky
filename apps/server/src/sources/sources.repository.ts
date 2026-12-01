@@ -18,12 +18,12 @@ export async function findSingletonSourceByKind(
 }
 
 export async function createSingletonSource(
-  trx: Kysely<DB>,
+  db: Kysely<DB>,
   memberId: string,
   kind: SingletonSourceKind,
   name: string,
 ): Promise<Source | undefined> {
-  return trx
+  return db
     .insertInto("appPublic.sources")
     .values({ memberId, kind, name })
     .onConflict((oc) =>

@@ -4,13 +4,13 @@ import type { FhirResource } from "fhir/r4.js";
 import type { DB } from "../db/index.js";
 
 export async function createResource<T extends FhirResource>(
-  trx: Kysely<DB>,
+  db: Kysely<DB>,
   memberId: string,
   sourceId: string,
   resource: T,
 ): Promise<T & { id: string }> {
   const id = randomUUID();
-  const row = await trx
+  const row = await db
     .insertInto("appPublic.fhirResources")
     .values({
       id,
