@@ -1,10 +1,14 @@
+import type { Kysely } from "kysely";
+import type { DB } from "../db/index.js";
 import { splitText } from "../lib/text-splitter.js";
 import { embedTexts } from "./embeddings.js";
+import { findSimilarDocumentChunks, type DocumentChunkMatch } from "./rag.repository.js";
 
 const CHUNK_SIZE = 1000;
 const CHUNK_OVERLAP = 150;
 const HEADER_LENGTH = 300;
 const PAGE_SEPARATOR = "\n\n";
+const HEADER_SEPARATOR = "\n---\n";
 
 export interface DocumentInfo {
   title: string;
@@ -24,7 +28,7 @@ export async function buildDocumentChunks(pages: string[], document: DocumentInf
   const textChunks = splitText(text, { chunkSize: CHUNK_SIZE, overlap: CHUNK_OVERLAP });
 
   const pageStarts = pageStartOffsets(pages);
-  const contents = textChunks.map((textChunk) => `${header}\n---\n${textChunk.text}`);
+  const contents = textChunks.map((textChunk) => `${header}${HEADER_SEPARATOR}${textChunk.text}`);
   const embeddings = await embedTexts(contents);
 
   return textChunks.map((textChunk, index) => ({
@@ -33,6 +37,16 @@ export async function buildDocumentChunks(pages: string[], document: DocumentInf
     content: contents[index],
     embedding: embeddings[index],
   }));
+}
+
+export async function searchDocumentChunks(
+  db: Kysely<DB>,
+  memberId: string,
+  query: string,
+  limit: number,
+): Promise<DocumentChunkMatch[]> {
+  const [embedding] = await embedTexts([query]);
+  return findSimilarDocumentChunks(db, memberId, embedding, limit);
 }
 
 function contextHeader(text: string, { title, uploadedAt }: DocumentInfo): string {
