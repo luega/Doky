@@ -13,5 +13,6 @@ export const env = {
   apiPrefix: requireEnv("API_PREFIX"),
   ollamaUrl: requireEnv("OLLAMA_URL"),
   ollamaEmbedModel: requireEnv("OLLAMA_EMBED_MODEL"),
+  ollamaChatModel: requireEnv("OLLAMA_CHAT_MODEL"),
   isDevelopment: process.env.NODE_ENV === "development",
 };

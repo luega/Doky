@@ -1,10 +1,9 @@
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { embedMany } from "ai";
 import { env } from "../env.js";
+import { ollama } from "../lib/ollama.js";
 
 const EMBEDDING_DIMENSIONS = 1024;
 
-const ollama = createOpenAICompatible({ name: "ollama", baseURL: `${env.ollamaUrl}/v1` });
 const model = ollama.embeddingModel(env.ollamaEmbedModel);
 
 export async function embedTexts(texts: string[]): Promise<number[][]> {

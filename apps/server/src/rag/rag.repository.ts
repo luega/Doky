@@ -18,3 +18,33 @@ export async function createDocumentChunks(
     .returning(["id", "memberId", "fhirResourceId", "chunkIndex", "pageNumber", "content", "createdAt"])
     .execute();
 }
+
+export type DocumentChunkMatch = Pick<Selectable<AppHiddenDocumentChunks>, "id" | "fhirResourceId" | "pageNumber" | "content"> & {
+  title: string;
+  uploadedAt: string;
+  binaryUrl: string;
+};
+
+export async function findSimilarDocumentChunks(
+  db: Kysely<DB>,
+  memberId: string,
+  embedding: number[],
+  limit: number,
+): Promise<DocumentChunkMatch[]> {
+  return db
+    .selectFrom("appHidden.documentChunks as chunk")
+    .innerJoin("appPublic.fhirResources as document", "document.id", "chunk.fhirResourceId")
+    .select([
+      "chunk.id",
+      "chunk.fhirResourceId",
+      "chunk.pageNumber",
+      "chunk.content",
+      sql<string>`document.resource ->> 'description'`.as("title"),
+      sql<string>`document.resource ->> 'date'`.as("uploadedAt"),
+      sql<string>`document.resource -> 'content' -> 0 -> 'attachment' ->> 'url'`.as("binaryUrl"),
+    ])
+    .where("chunk.memberId", "=", memberId)
+    .orderBy(sql`chunk.embedding <=> ${JSON.stringify(embedding)}::vector`)
+    .limit(limit)
+    .execute();
+}
